@@ -16,6 +16,21 @@ class NoteTests(TestCase):
         response = self.client.get(reverse("note_detail", args=[self.note.pk]))
         self.assertContains(response, "A list keeps items in order.")
 
+    def test_list_search_matches_title_or_body(self):
+        body_match = Note.objects.create(
+            title="Django notes",
+            body="Python is useful.",
+        )
+        unrelated = Note.objects.create(
+            title="Gardening",
+            body="Grow herbs.",
+        )
+        response = self.client.get(reverse("note_list"), {"q": "Python"})
+        self.assertContains(response, self.note.title)
+        self.assertContains(response, body_match.title)
+        self.assertNotContains(response, unrelated.title)        
+
+
     def test_can_create_a_note(self):
         self.client.post(reverse("note_create"), {"title": "Django", "body": "A web framework."})
-        self.assertTrue(Note.objects.filter(title="Django").exists())
+        self.assertTrue(Note.objects.filter(title="Django").exists()) 
