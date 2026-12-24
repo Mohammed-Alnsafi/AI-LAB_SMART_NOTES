@@ -15,6 +15,11 @@ class NoteTests(TestCase):
     def test_detail_page_shows_the_body(self):
         response = self.client.get(reverse("note_detail", args=[self.note.pk]))
         self.assertContains(response, "A list keeps items in order.")
+        self.assertContains(
+            response,
+            f'href="{reverse("note_edit", args=[self.note.pk])}">Edit</a> | '
+            f'<a href="{reverse("note_delete", args=[self.note.pk])}">Delete</a>',
+        )
 
     def test_list_search_matches_title_or_body(self):
         body_match = Note.objects.create(
@@ -51,3 +56,13 @@ class NoteTests(TestCase):
         self.note.refresh_from_db()
         self.assertEqual(self.note.title, "Updated Python lists")
         self.assertEqual(self.note.body, "Updated body.")
+
+    def test_get_delete_page_does_not_delete_the_note(self):
+        response = self.client.get(reverse("note_delete", args=[self.note.pk]))
+        self.assertContains(response, self.note.title)
+        self.assertTrue(Note.objects.filter(pk=self.note.pk).exists())
+
+    def test_post_deletes_the_note_and_redirects_to_list(self):
+        response = self.client.post(reverse("note_delete", args=[self.note.pk]))
+        self.assertRedirects(response, reverse("note_list"))
+        self.assertFalse(Note.objects.filter(pk=self.note.pk).exists())
