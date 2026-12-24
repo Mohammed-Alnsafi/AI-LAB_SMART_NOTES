@@ -57,6 +57,16 @@ class NoteTests(TestCase):
         self.assertEqual(self.note.title, "Updated Python lists")
         self.assertEqual(self.note.body, "Updated body.")
 
+    def test_cancel_link_appears_only_when_editing(self):
+        edit_response = self.client.get(reverse("note_edit", args=[self.note.pk]))
+        self.assertContains(
+            edit_response,
+            f'href="{reverse("note_detail", args=[self.note.pk])}">Cancel</a>',
+        )
+
+        create_response = self.client.get(reverse("note_create"))
+        self.assertNotContains(create_response, ">Cancel</a>")
+
     def test_get_delete_page_does_not_delete_the_note(self):
         response = self.client.get(reverse("note_delete", args=[self.note.pk]))
         self.assertContains(response, self.note.title)

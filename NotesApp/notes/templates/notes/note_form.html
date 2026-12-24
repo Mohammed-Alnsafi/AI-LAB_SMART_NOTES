@@ -10,4 +10,7 @@
   {{ form.as_p }}
   <button type="submit">Save</button>
 </form>
+{% if form.instance.pk %}
+<a href="{% url 'note_detail' form.instance.pk %}">Cancel</a>
+{% endif %}
 {% endblock %}
