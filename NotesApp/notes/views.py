@@ -4,7 +4,7 @@ from django.db.models import Q
 from django.views.decorators.http import require_http_methods, require_POST
 from .forms import NoteForm
 from .models import Note
-from .ai import AIError, ask_ai, suggest_tags
+from .ai import AIError, ask_ai, ask_all_notes, suggest_tags
 
 
 def note_list(request):
@@ -107,3 +107,15 @@ def note_tags(request, pk):
     except AIError as error:
         messages.error(request, str(error))
     return redirect("note_detail", pk=note.pk)
+
+
+
+def ask_notes(request):
+    question = request.POST.get("question", "").strip()[:300]
+    answer = ""
+    if question:
+        try:
+            answer = ask_all_notes(question)
+        except AIError as error:
+            messages.error(request, str(error))
+    return render(request, "notes/ask_notes.html", {"question": question, "answer": answer})
