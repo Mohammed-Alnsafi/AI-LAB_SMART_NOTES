@@ -35,4 +35,23 @@
   {% csrf_token %}
   <button type="submit">Suggest tags</button>
 </form>
+
+<h2>Quiz me</h2>
+<form method="post" action="{% url 'note_quiz' note.pk %}">
+  {% csrf_token %}
+  <button type="submit">Quiz me</button>
+</form>
+{% if quiz %}
+  <ol>
+    {% for item in quiz %}
+      <li>
+        {{ item.question }}
+        <details>
+          <summary>Show answer</summary>
+          {{ item.answer }}
+        </details>
+      </li>
+    {% endfor %}
+  </ol>
+{% endif %}
 {% endblock %}

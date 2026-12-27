@@ -124,3 +124,42 @@ def ask_all_notes(question):
         raise AIError("The AI did not finish its answer. Try again.")
 
     return get_text(response)
+
+
+
+class QuizQuestion(BaseModel):
+    question: str
+    answer: str
+
+class Quiz(BaseModel):
+    questions: list[QuizQuestion]
+
+def make_quiz(note_text):
+    """Ask the AI for three quiz questions about the note, with answers."""
+    if settings.AI_PRACTICE_MODE:
+        return [QuizQuestion(question="Practice question?", answer="Practice answer.")]
+
+    try:
+        client = anthropic.Anthropic()
+        response = client.messages.parse(
+            model=settings.AI_MODEL,
+            max_tokens=2000,
+            output_config={"effort": "low"},
+            system=SYSTEM,
+            messages=[{
+                "role": "user",
+                "content": (
+                    "Write 3 short quiz questions about this note, each with a short answer. "
+                    "Use only facts from the note. Write in the same language as the note.\n\n"
+                    f"<note>\n{note_text}\n</note>"
+                ),
+            }],
+            output_format=Quiz,
+        )
+    except (anthropic.APIError, ValidationError):
+        raise AIError("Could not make a quiz. Try again.")
+
+    if response.stop_reason != "end_turn":
+        raise AIError("Could not make a quiz. Try again.")
+
+    return response.parsed_output.questions
