@@ -3,55 +3,82 @@
 {% block title %}{{ note.title }}{% endblock %}
 
 {% block content %}
-<h1>{{ note.title }}</h1>
-<p>{{ note.created_at|date:"j M Y" }}</p>
+<div class="note">
+  <article class="yours">
+    <h1 dir="auto">{{ note.title }}</h1>
+    <p class="meta">
+      <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"j M Y" }}</time>
+      <span><a href="{% url 'note_edit' note.pk %}">Edit</a> | <a href="{% url 'note_delete' note.pk %}">Delete</a></span>
+    </p>
+    <div class="body" dir="auto">{{ note.body|linebreaks }}</div>
+  </article>
 
-<a href="{% url 'note_edit' note.pk %}">Edit</a> | <a href="{% url 'note_delete' note.pk %}">Delete</a>
+  <aside class="machine" aria-label="AI tools">
+    <div class="inner">
+      <div class="stage" data-note></div>
+      <nav class="tools" aria-label="AI tools">
+        <a href="#summary">Summary</a>
+        <a href="#ask">Ask</a>
+        <a href="#tags">Tags</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
 
-{{ note.body|linebreaks }}
+      <section id="summary">
+        <h2>Summary</h2>
+        {% if note.summary %}<p class="said" dir="auto">{{ note.summary }}</p>{% endif %}
+        <form method="post" action="{% url 'note_summarize' note.pk %}#summary" data-ai="Reading your note">
+          {% csrf_token %}
+          <button type="submit">Summarize{% if note.summary %} again{% endif %}</button>
+        </form>
+      </section>
 
-<form method="post" action="{% url 'note_summarize' note.pk %}">
-  {% csrf_token %}
-  <button type="submit">Summarize</button>
-</form>
+      <section id="ask">
+        <h2>Ask about this note</h2>
+        {% if answer %}
+          <p class="asked" dir="auto">{{ question }}</p>
+          <div class="said" dir="auto" data-answer>{{ answer|linebreaks }}</div>
+          <p class="evidence" hidden>Marked in your note: words this answer shares with it.</p>
+        {% endif %}
+        <form class="ask-row" method="post" action="{% url 'note_ask' note.pk %}#ask" data-ai="Reading">
+          {% csrf_token %}
+          <input type="text" name="question" maxlength="300" placeholder="Type a question" aria-label="Your question" dir="auto" autocomplete="off" required>
+          <button type="submit">Ask</button>
+        </form>
+      </section>
 
-{% if note.summary %}
-  <div class="box"><strong>Summary:</strong> {{ note.summary }}</div>
-{% endif %}
+      <section id="tags">
+        <h2>Tags</h2>
+        {% if note.tags %}<p class="tags">{{ note.tags }}</p>{% endif %}
+        <form method="post" action="{% url 'note_tags' note.pk %}#tags" data-ai="Reading your note">
+          {% csrf_token %}
+          <button type="submit">Suggest {% if note.tags %}new {% endif %}tags</button>
+        </form>
+      </section>
 
-<h2>Ask about this note</h2>
-<form method="post" action="{% url 'note_ask' note.pk %}">
-  {% csrf_token %}
-  <input type="text" name="question" maxlength="300" required>
-  <button type="submit">Ask</button>
-</form>
-{% if answer %}
-  <div class="box"><strong>{{ question }}</strong>{{ answer|linebreaks }}</div>
-{% endif %}
-
-<h2>Tags</h2>
-{% if note.tags %}<p>{{ note.tags }}</p>{% endif %}
-<form method="post" action="{% url 'note_tags' note.pk %}">
-  {% csrf_token %}
-  <button type="submit">Suggest tags</button>
-</form>
-
-<h2>Quiz me</h2>
-<form method="post" action="{% url 'note_quiz' note.pk %}">
-  {% csrf_token %}
-  <button type="submit">Quiz me</button>
-</form>
-{% if quiz %}
-  <ol>
-    {% for item in quiz %}
-      <li>
-        {{ item.question }}
-        <details>
-          <summary>Show answer</summary>
-          {{ item.answer }}
-        </details>
-      </li>
-    {% endfor %}
-  </ol>
-{% endif %}
+      <section id="quiz">
+        <h2>Quiz me</h2>
+        {% if quiz %}
+          <ol class="quiz">
+            {% for item in quiz %}
+              <li>
+                <div dir="auto">
+                  {{ item.question }}
+                  <details>
+                    <summary>Show answer</summary>
+                    <p class="said" dir="auto">{{ item.answer }}</p>
+                  </details>
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+        {% endif %}
+        <form method="post" action="{% url 'note_quiz' note.pk %}#quiz" data-ai="Reading your note">
+          {% csrf_token %}
+          <button type="submit">{% if quiz %}New questions{% else %}Quiz me{% endif %}</button>
+        </form>
+      </section>
+      <p class="caution">AI writes everything in the green part, and it can be wrong. Check it against your note.</p>
+    </div>
+  </aside>
+</div>
 {% endblock %}

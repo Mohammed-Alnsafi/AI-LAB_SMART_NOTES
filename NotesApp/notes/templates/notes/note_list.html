@@ -1,18 +1,41 @@
 {% extends "notes/base.html" %}
 
 {% block content %}
-<h1>Smart Notes</h1>
+<header class="top">
+  <h1>Smart Notes</h1>
+  <form class="search" method="get" role="search">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search notes" aria-label="Search notes" dir="auto">
+    <button type="submit">Search</button>
+  </form>
+  {% if query and notes %}
+    <p data-query="{{ query }}">{{ notes|length }} note{{ notes|length|pluralize }} with “{{ query }}”, marked in green. <a href="{% url 'note_list' %}">Show all</a></p>
+  {% elif notes %}
+    <p>Every note is a shelf of books, and each word is a set in one colour. Pick a note to open it.</p>
+  {% endif %}
+</header>
 
-<form method="get">
-  <input type="search" name="q" value="{{ query }}" placeholder="Search notes">
-  <button type="submit">Search</button>
-</form>
-
-<ul>
-  {% for note in notes %}
-    <li><a href="{% url 'note_detail' note.pk %}">{{ note.title }}</a></li>
-  {% empty %}
-    <li>No notes found.</li>
-  {% endfor %}
-</ul>
+{% if notes %}
+  <ul class="shelf">
+    {% for note in notes %}
+      <li>
+        <a href="{% url 'note_detail' note.pk %}">
+          <span class="stage" data-model data-text="{{ note.body }}"></span>
+          <span class="caption">
+            <span class="display" dir="auto">{{ note.title }}</span>
+            <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"j M Y" }}</time>
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty">
+    <p class="display">No notes found.</p>
+    {% if query %}
+      <p>Nothing contains “{{ query }}”. Try a shorter word, or <a href="{% url 'note_list' %}">show all notes</a>.</p>
+    {% else %}
+      <p><a href="{% url 'note_create' %}">Write your first note</a></p>
+    {% endif %}
+  </div>
+{% endif %}
 {% endblock %}

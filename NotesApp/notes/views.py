@@ -118,7 +118,12 @@ def ask_notes(request):
             answer = ask_all_notes(question)
         except AIError as error:
             messages.error(request, str(error))
-    return render(request, "notes/ask_notes.html", {"question": question, "answer": answer})
+    notes = Note.objects.order_by("-created_at")[:12]
+    return render(
+        request,
+        "notes/ask_notes.html",
+        {"question": question, "answer": answer, "notes": notes},
+    )
 
 
 

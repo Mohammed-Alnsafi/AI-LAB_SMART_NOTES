@@ -3,14 +3,30 @@
 {% block title %}{% if form.instance.pk %}Edit note{% else %}New note{% endif %}{% endblock %}
 
 {% block content %}
-<h1>{% if form.instance.pk %}Edit note{% else %}New note{% endif %}</h1>
-
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Save</button>
-</form>
-{% if form.instance.pk %}
-<a href="{% url 'note_detail' form.instance.pk %}">Cancel</a>
-{% endif %}
+<div class="write">
+  <form method="post">
+    {% csrf_token %}
+    <h1>{% if form.instance.pk %}Edit note{% else %}New note{% endif %}</h1>
+    {{ form.non_field_errors }}
+    <label for="id_title">Title</label>
+    {{ form.title.errors }}
+    {{ form.title }}
+    <label for="id_body">Note</label>
+    {{ form.body.errors }}
+    {{ form.body }}
+    <div class="actions">
+      <button type="submit">Save</button>
+      {% if form.instance.pk %}<a href="{% url 'note_detail' form.instance.pk %}">Cancel</a>{% endif %}
+    </div>
+  </form>
+  <div class="proof" aria-hidden="true">
+    <div class="inner">
+      <div class="stage" data-live data-sample="Start typing and watch your own words fill the shelves."></div>
+      <div class="words">
+        <p class="count" data-count></p>
+        <p>Every letter you type becomes a book. A word is a set in one shade of purple, a space leaves a gap on the shelf, and a new paragraph starts a new row.</p>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}

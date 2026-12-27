@@ -1,25 +1,31 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Smart Notes{% endblock %}</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #222; }
-    a { color: #0b5cad; }
-    input[type=text], textarea { width: 100%; box-sizing: border-box; padding: 0.5rem; font: inherit; }
-    button { padding: 0.5rem 1rem; font: inherit; cursor: pointer; }
-    .box { background: #eef5fc; border-radius: 8px; padding: 0.75rem 1rem; margin: 1rem 0; }
-    .message { background: #fdecea; border-radius: 8px; padding: 0.75rem 1rem; }
-  </style>
+  <link rel="icon" href="{% static 'notes/icon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'notes/style.css' %}">
+  <script src="{% static 'notes/vendor/three.min.js' %}" defer></script>
+  <script src="{% static 'notes/models.js' %}" defer></script>
+  <script src="{% static 'notes/app.js' %}" defer></script>
 </head>
-<body>
-  <p><a href="{% url 'note_list' %}">All notes</a> | <a href="{% url 'note_create' %}">New note</a> | <a href="{% url 'ask_notes' %}">Ask my notes</a></p>
+<body class="{% block page %}{% endblock %}">
+  <a class="skip" href="#content">Skip to content</a>
+  {% url 'note_list' as list_url %}{% url 'note_create' as create_url %}{% url 'ask_notes' as ask_url %}
+  <nav class="nav" aria-label="Main">
+    {% if request.path != list_url %}<a class="home display" href="{{ list_url }}">Smart Notes</a>{% endif %}
+    <a href="{{ list_url }}"{% if request.path == list_url %} aria-current="page"{% endif %}>All notes</a>
+    <a href="{{ create_url }}"{% if request.path == create_url %} aria-current="page"{% endif %}>New note</a>
+    <a class="to-machine" href="{{ ask_url }}"{% if request.path == ask_url %} aria-current="page"{% endif %}>Ask my notes</a>
+  </nav>
 
   {% for message in messages %}
-    <p class="message">{{ message }}</p>
+    <p class="message" role="alert">{{ message }}</p>
   {% endfor %}
 
-  {% block content %}{% endblock %}
+  <main id="content">
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>
