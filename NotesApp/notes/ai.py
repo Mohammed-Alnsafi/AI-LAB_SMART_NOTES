@@ -34,6 +34,7 @@ def ask_ai(prompt):
     except anthropic.APIConnectionError:
         raise AIError("Cannot reach the AI service. Check your internet.")
 
+    print("Tokens in:", response.usage.input_tokens, "out:", response.usage.output_tokens)
     if response.stop_reason != "end_turn":
         raise AIError("The AI did not finish its answer. Try again.")
 
@@ -119,7 +120,6 @@ def ask_all_notes(question):
         response = runner.until_done()
     except anthropic.APIError:
         raise AIError("The AI could not search your notes. Try again.")
-
     if response.stop_reason != "end_turn":
         raise AIError("The AI did not finish its answer. Try again.")
 
